@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: assert artifacts present
+        run: |
+          set -euo pipefail
+          test -s CROSSWALK.md
+          test -s README.md
+          test -s manifest.sha256
+      - name: verify manifest
+        run: |
+          set -euo pipefail
+          sha256sum -c manifest.sha256
+      - name: no-price / no-cve scan
+        run: |
+          set -euo pipefail
+          ! grep -rnE '\$[0-9]+|CVE-[0-9]' CROSSWALK.md README.md
